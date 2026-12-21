@@ -1,6 +1,7 @@
 # Desktop calculator
 
-A simple desktop calculator for addition, subtraction, multiplication and division.
+A simple desktop calculator for addition, subtraction, multiplication, division,
+and sine, cosine and tangent.
 
 ## Run from source
 
@@ -13,6 +14,7 @@ python calculator.py
 
 Use the buttons or keyboard digits, decimal point, `+`, `-`, `*`, `/` and Enter.
 Press Escape or **C** to clear.
+The **sin**, **cos** and **tan** buttons apply to the displayed angle in degrees.
 
 Run the tests with `python -m unittest -v test_calculator`.
 

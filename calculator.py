@@ -1,5 +1,6 @@
 """A small desktop calculator."""
 
+import math
 import tkinter as tk
 from decimal import Decimal, DecimalException, localcontext
 
@@ -72,6 +73,35 @@ class Calculator:
         self.operator = None
         self.new_entry = True
 
+    def trigonometry(self, operation):
+        if self.display == "Error":
+            return
+        try:
+            angle = math.remainder(float(Decimal(self.display)), 360)
+            if operation == "tan" and abs(angle) == 90:
+                raise ValueError
+            if angle in (-180, -90, 0, 90, 180):
+                values = {
+                    "sin": {-180: 0, -90: -1, 0: 0, 90: 1, 180: 0},
+                    "cos": {-180: -1, -90: 0, 0: 1, 90: 0, 180: -1},
+                    "tan": {-180: 0, 0: 0, 180: 0},
+                }
+                result = Decimal(values[operation][angle])
+            else:
+                result = Decimal(str(getattr(math, operation)(math.radians(angle))))
+            with localcontext() as context:
+                context.prec = 12
+                result = result.normalize()
+                self.display = (
+                    format(result, "f") if -6 <= result.adjusted() < 12 else str(result)
+                )
+            self.new_entry = not bool(self.operator)
+        except (DecimalException, ValueError, OverflowError):
+            self.display = "Error"
+            self.left = None
+            self.operator = None
+            self.new_entry = True
+
 
 class CalculatorWindow:
     def __init__(self, root):
@@ -83,6 +113,7 @@ class CalculatorWindow:
             row=0, column=0, columnspan=4, sticky="ew", padx=8, pady=8
         )
         buttons = (
+            ("sin", "cos", "tan", ""),
             ("C", "±", "÷", "×"),
             ("7", "8", "9", "−"),
             ("4", "5", "6", "+"),
@@ -113,6 +144,8 @@ class CalculatorWindow:
             self.calculator.sign()
         elif value == "=":
             self.calculator.equals()
+        elif value in ("sin", "cos", "tan"):
+            self.calculator.trigonometry(value)
         else:
             self.calculator.choose_operator(value)
         self.display.set(self.calculator.display)

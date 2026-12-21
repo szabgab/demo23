@@ -49,3 +49,29 @@ jobs:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.path }}
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && !github.event.deleted
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4.3.0
+        with:
+          merge-multiple: true
+      - name: Publish executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="build-${GITHUB_RUN_ID}"
+          files=(Calculator-linux.tar.gz Calculator.exe Calculator-macos.zip)
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" \
+              --target "$GITHUB_SHA" \
+              --title "Build ${GITHUB_RUN_ID}" \
+              --notes "Automated build for commit ${GITHUB_SHA}."
+          fi

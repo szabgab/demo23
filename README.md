@@ -19,12 +19,16 @@ Run the tests with `python -m unittest -v test_calculator`.
 ## Download an executable
 
 The **Build calculator** GitHub Actions workflow builds the application on
-Windows, Linux and macOS. Download the matching artifact from a completed
-workflow run:
+Windows, Linux and macOS. Every successful push creates a
+[GitHub release](../../releases) with executables for all three platforms.
+Download the matching release asset:
 
 - Windows: run `Calculator.exe`.
 - Linux: extract `Calculator-linux.tar.gz`, then run `./Calculator`.
 - macOS: extract `Calculator-macos.zip`, then open `Calculator.app`.
+
+Builds are also available as artifacts from completed workflow runs, including
+pull request and manually dispatched runs.
 
 The builds are unsigned; your operating system may warn before opening them.
 The Linux build requires a graphical desktop and compatible system libraries.
